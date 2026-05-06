@@ -1,7 +1,7 @@
 
 import { NavLink, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
-
+import "../styles/nav.css"
 export default function Navbar() {
 
   
@@ -15,12 +15,15 @@ export default function Navbar() {
     localStorage.removeItem("user");
     navigate("/login");
   };
+  
 
   return (
     <nav>
       <div className = "navbar">
-        {user && <span>{user.username}</span>}
-        
+        <div>
+        {user && <span style={{fontWeight: 'bold', textTransform:'uppercase'}}>{user.username}</span>}
+        </div>
+        <NavLink to="/">Home</NavLink>
         {user?.role === "student" &&(
             <>
             <NavLink to={"/dashboard"}>Dashboard</NavLink>
@@ -30,6 +33,7 @@ export default function Navbar() {
         {user?.role === "teacher" &&(   
             <>
             <NavLink to={"/dashboard"}>Dashboard</NavLink>
+            <NavLink to={"/history"}>History</NavLink>
             <NavLink to={"/quiz/create"}>Create Quiz</NavLink>
             </>
         )}

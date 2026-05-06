@@ -2,44 +2,59 @@ import { useParams, useNavigate } from "react-router";
 import { useEffect, useState } from "react";
 import { getQuizbyId } from "../api/quiz";
 import type { CreateQuizRequest, Quiz } from "../types/quiz";
-import updateQuiz from "../api/quiz"
+import {updateQuiz }from "../api/quiz"
 import QuizForm from "../components/QuizForm";
 const EditQuiz = () => {
   const { id } = useParams();
   const [quiz, setQuiz] = useState<Quiz | null>(null); // Use proper type instead of any
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   useEffect(() => {
-    getQuizbyId(id!).then(res => setQuiz(res.data));
+    const quizId = Number(id)
+    getQuizbyId(quizId).then(res => {
+      setQuiz(res.data)
+  }).catch(err => setError(err.message));
   }, [id]);
 
   const handleUpdate = async (data: CreateQuizRequest) => {
-    await updateQuiz(id!, data);
+    if(!id){
+      console.error("No ID found in URL");
+      return;
+    } else{
+    await updateQuiz(id, data);
     navigate("/dashboard");
+  }
   };
-
+  if (error) return <p>Error: {error}</p>;
   if (!quiz) return <p>Loading...</p>;
 
   return (
-    <div>
+    <div className="main-container">
       <h1>Edit Quiz</h1>
       <QuizForm 
-        initialData={{
-          title: quiz.title,
-          description: quiz.description,
-          questions: quiz.questions,
-          assignedId: quiz.assignments 
-          ? quiz.assignments.map((a: any)=> a.studentId)
-          : []
-        }}
-        onSubmit={handleUpdate} 
-        submitLabel="Update Quiz" 
-      />
+  submitLabel="Update Quiz"
+  onSubmit={handleUpdate}
+  initialData={{
+    title: quiz.title,
+    description: quiz.description,
+    
+    
+    assignedId: quiz.assignedId, 
+
+    // We still map the questions because of the object vs string difference
+    questions: quiz.questions.map((q) => ({
+      questionText: q.questionText,
+      correctOption: q.correctOption,
+      options: q.options.map((opt) => opt.text) 
+    }))
+  }} 
+/>
     </div>
   );
 };
 
 
-
+export default EditQuiz;
 
 
 

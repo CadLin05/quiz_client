@@ -1,8 +1,10 @@
 // components/QuizForm.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import QuestionBuilder from "./QuestionBuilder";
 import type { QuestionInput, CreateQuizRequest } from "../types/quiz";
-import { mockStudents } from "../api/mock";
+
+import type { user } from "../types/user";
+import { getStudents } from "../api/quiz";
 
 interface QuizFormProps {
   initialData?: {
@@ -18,6 +20,7 @@ interface QuizFormProps {
 const QuizForm: React.FC<QuizFormProps> = ({ initialData, onSubmit, submitLabel }) => {
   const [title, setTitle] = useState(initialData?.title || "");
   const [description, setDescription] = useState(initialData?.description || "");
+  const [students, setStudents] = useState<user[]>([]);
   const [questions, setQuestions] = useState<QuestionInput[]>(
     initialData?.questions || [{ questionText: "", options: ["", "", "", ""], correctOption: 0 }]
   );
@@ -38,6 +41,17 @@ const QuizForm: React.FC<QuizFormProps> = ({ initialData, onSubmit, submitLabel 
   const removeQuestion = (index: number) => {
     setQuestions(questions.filter((_, i) => i !== index));
   };
+
+  //getting students so that you can select to assign
+  useEffect(() => {
+    const fetchStudents = async () => {
+      const data = await getStudents();
+
+      setStudents(data.data);
+    };
+
+    fetchStudents();
+  }, []);
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSubmit({ title, description, questions, assignedId: selectedStudentIds }); }}>
@@ -68,14 +82,17 @@ const QuizForm: React.FC<QuizFormProps> = ({ initialData, onSubmit, submitLabel 
 
       <select
         multiple
-        value={selectedStudentIds.map(String)}
+        value={selectedStudentIds?.map(id => (typeof id === 'object' ? id : String(id))) || []}
         onChange={(e) => {
           const values = Array.from(e.target.selectedOptions).map(opt => Number(opt.value));
           setSelectedStudentIds(values);
         }}
       >
-        {mockStudents.map((s) => (
+        {/*hopefully this will let me assign students*/}
+
+        {students.map((s) => (
           <option key={s.id} value={s.id}>{s.username}</option>
+          
         ))}
       </select>
 

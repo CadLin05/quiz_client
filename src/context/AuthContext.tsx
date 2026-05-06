@@ -1,5 +1,5 @@
 //will set a user view based on if student or teacher
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {createContext, useContext} from 'react';
 import type { user } from '../types/user';
 
@@ -20,6 +20,15 @@ export const AuthProvider = (props: Props) => {
         const stored = localStorage.getItem("user");
         return stored ? JSON.parse(stored) : null;
     }); 
+    useEffect(() => {
+        if (user) {
+            localStorage.setItem("user", JSON.stringify(user));
+        } else {
+            localStorage.removeItem("user");
+            localStorage.removeItem("token"); // Clear token on logout too!
+        }
+    }, [user]);
+
     return(
         <AuthContext.Provider value ={{user, setUser}}>
             {children}

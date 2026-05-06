@@ -1,5 +1,13 @@
-#navbar{
-    display: flexbox;
-    padding: 1rem 2 rem;
+.navbar{
+    display: flex;
+    gap: 50px;
+    padding: 10px;
+    justify-content: center;
+    background-color: grey; 
+    text-align: center;
+    
+  };
 
-}
+ #username{
+    font-weight:bold;
+ } 

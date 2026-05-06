@@ -1,4 +1,4 @@
-import type { Quiz } from "../types/quiz";
+/*import type { Quiz } from "../types/quiz";
 
 export const mockQuizzes: Quiz[] = [
   {
@@ -75,4 +75,4 @@ export const mockStudents = [
   { id: 2, username: "alice", role: "student" },
   { id: 3, username: "bob", role: "student" },
   { id: 4, username: "charlie", role: "student" },
-];
+];*/

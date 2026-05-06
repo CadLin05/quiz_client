@@ -12,7 +12,7 @@ const CreateQuiz = () => {
   };
 
   return (
-    <div>
+    <div className="main-container">
       <h1>Create New Quiz</h1>
       <QuizForm onSubmit={handleCreate} submitLabel="Create Quiz" />
     </div>

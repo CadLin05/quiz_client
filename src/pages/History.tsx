@@ -2,10 +2,35 @@
 //show table of quiz history and scores bassed on id for students
 //show table of quiz history and scores for ALL student
 
+import { useEffect, useState } from "react";
+import type { QuizHistory } from "../types/history";
+import { useAuth } from "../context/AuthContext";
+import { getAllHistory, getHistorybyStudent } from "../api/quiz";
+import HistoryTable from "../components/HistoryTable";
+
 const History = () => {
+  const [history, setHistory] = useState<QuizHistory[]>([]);
+  const {user} = useAuth();
+  useEffect(() =>{
+    const fetchHistory = async()=>{
+      let data;
+        if(user!.role === "student"){
+          data = await getHistorybyStudent();
+        }else{
+          data = await getAllHistory();
+        }
+        console.log("history", data.data)
+        setHistory(data.data)
+    }
+     
+    fetchHistory();
+  }, [],)
+
+
+
     return(
         <div>
-            <h1>History Page</h1>
+            <HistoryTable history={history} />
         </div>
     );
 };

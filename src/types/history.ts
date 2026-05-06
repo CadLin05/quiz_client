@@ -1,13 +1,19 @@
 export interface QuizHistory {
   id: number; 
-  // not sending user_id
-  quiz_id: number;// used to beresult: "Win" | "Loss";
-  student_id: number; //maybe should have like a name or something?
-  score: number;
-  attempt: number;
-}
+  quiz_Id: number;
+  student_Id: number; 
 
-export type CreateHistoryRequest = {
+  //added on
+  title: string;
+  username: string;
+
+  score: number;
+  attempts: number;
+}
+//response type /\
+
+//request type
+export type CreateAttemptRequest = {
   quizId: number;
   userId: number;
   answers: {

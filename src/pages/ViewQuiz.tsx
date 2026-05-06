@@ -1,5 +1,5 @@
 
-import { mockQuizzes } from "../api/mock";
+/*
 import {  useParams } from "react-router";
 
 
@@ -29,4 +29,4 @@ const ViewQuiz = () => {
   );
 };
 
-export default ViewQuiz;
+export default ViewQuiz;*/

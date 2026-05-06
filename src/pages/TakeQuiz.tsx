@@ -1,34 +1,58 @@
 import MultipleChoice from "../components/MultiChoice";
-import { useState } from "react";
-import { mockQuizzes } from "../api/mock";
+import { useEffect, useState } from "react";
+
 import { useNavigate, useParams } from "react-router";
-import type { CreateHistoryRequest } from "../types/history";
+import type { CreateAttemptRequest } from "../types/history";
 import { useAuth } from "../context/AuthContext";
+import type { Quiz } from "../types/quiz";
+import { createAttempt, getQuizbyId } from "../api/quiz";
+
 
 const TakeQuiz = () => {
-  const { id } = useParams();
+  const {id} = useParams();
   const navigate = useNavigate();
-  const quiz = mockQuizzes.find((q) => q.id === Number(id));
+  const [quiz, setQuiz] = useState<Quiz | null>(null)
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const {user} = useAuth();
+  const quizId = Number(id);//converting string from params to num
+  useEffect(()=>{
+    if (!id) return;
+   
+  
+    const fetchQuiz = async()=>{
+      const res = await getQuizbyId(quizId)
+      console.log("Quiz API Response:", res);
+      setQuiz(res.data)
+    };
 
+    fetchQuiz();
+  
+  }, [id]);
   if (!quiz) return <h1>Quiz not found</h1>;
   
-  
-  const handleSubmit = () =>{
-    if (!user) return;
 
-    const payload: CreateHistoryRequest = {
+  const handleSubmit = async() =>{
+    if (!user) return;
+    
+    const payload: CreateAttemptRequest = {
     quizId: quiz.id,
     userId: user.id,
     answers: Object.entries(answers).map(([questionId, selectedOptionId]) => ({
       questionId: Number(questionId),
       selectedOptionId,
     })),
-  };
-
-  console.log(payload);
-
+  }
+    try{
+      await createAttempt(quizId, payload)
+      console.log("attempt saved" )
+      console.log("payload:", payload);
+    }catch(error){
+      console.error("Error saving attempt", error)
+    }
+    
+  
+  
+  
   // later:
   // await api.post("/attempts", payload)
   console.log(answers);
@@ -58,7 +82,7 @@ const TakeQuiz = () => {
     
   
   return (
-    <div>
+    <div >
       <h1>{quiz.title}</h1>
 
       {quiz.questions.map((q) => (

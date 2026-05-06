@@ -1,8 +1,11 @@
 
 import { useState } from "react";
-//import { loginUser } from "../api/auth";
+import { loginUser } from "../api/auth";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
+
+
+
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -12,41 +15,39 @@ export default function Login() {
  
   const navigate = useNavigate();
 
-  async function handleSubmit(event: React.SubmitEvent) {//can change React.SubmitEvent if that is an issue
+  async function handleSubmit(event: React.SyntheticEvent) {//can change React.SubmitEvent if that is an issue
     event.preventDefault();
     
     try {
-      /*
-      uncomment once backend in
+      
       const response = await loginUser({ username, password });
       if (response.token) {
         localStorage.setItem("token", response.token)
-        localStorage.setItem("user", JSON.stringify(response.user));
+        //localStorage.setItem("user", JSON.stringify(response.user));
         navigate("/dashboard"); //directs to dashboard so that the navbar can re render
         console.log(localStorage.getItem("token")) // just logging to make sure client is recieving token
       }
-      setMessage(response.message || "Login successful.");*/
+      setMessage(response.message || "Login successful.");
       //setUser(Response.user);
       //setUser("student")
-
-      /*testing purposes */
       
       setUser({
-        id: 1,
-        username: "test",
-        role: "teacher",
+        id: response.id,
+        username: response.username,
+        role: response.role,
       })
       navigate("/dashboard")
       setUsername("");
       setPassword("");
-    } catch (error) {
-      setMessage("Login failed.");
+    } catch (error: any ) {
+      const errorMsg = error.response?.data?.message || "Login failed. Check your credentials.";
+      setMessage(errorMsg);
       //setAuth(false);
     }
   }
 
   return (
-    <div style={{ padding: "2rem", fontFamily: "Arial, sans-serif" }}>
+    <div style= {{ padding: "1rem", fontFamily: "Arial, sans-serif" }} >
       <h1>Login</h1>
 
       <form

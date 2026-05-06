@@ -1,7 +1,10 @@
+import type { user } from "./user.ts";
+
 export interface RegisterRequest {
   username: string;
   password: string;
-  password2: string;
+
+  role: "student" | "teacher";
 }
 
 export interface LoginRequest {
@@ -9,10 +12,9 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface AuthResponse {
+export interface AuthResponse extends user{
   message: string;
   token?: string;
-  userId?: number;
 }
 
 //creating an interface to check if logged in
@@ -21,3 +23,7 @@ export interface AuthState{
   loggedIn: boolean;
 }
 
+
+export interface error{
+  message: string;
+}
